@@ -24,6 +24,19 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000), register a shop, finish onboarding, add products, then bill from **POS**.
 
+### Demo shop (seed)
+
+```bash
+npm run db:seed
+```
+
+| Role | Email | Password |
+|------|-------|----------|
+| Owner — Ganesh General Store | `ganesh@ganeshstore.in` | `ganesh123` |
+| Cashier | `ramesh@ganeshstore.in` | `ramesh123` |
+
+Seed includes 12 products with barcodes, GST slabs, sample customer `9988776655`, and one sample bill.
+
 ## Stack
 
 - Next.js (App Router) + Tailwind
