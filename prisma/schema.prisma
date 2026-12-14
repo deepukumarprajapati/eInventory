@@ -1,0 +1,315 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  OWNER
+  MANAGER
+  CASHIER
+}
+
+enum BillStatus {
+  COMPLETED
+  VOID
+}
+
+enum PaymentMode {
+  CASH
+  UPI
+  CARD
+  MIXED
+}
+
+enum StockReason {
+  PURCHASE
+  ADJUST
+  SALE
+  VOID_RESTOCK
+  DAMAGE
+}
+
+enum OrderStatus {
+  PLACED
+  ACCEPTED
+  PREPARING
+  READY
+  BILLED
+  CANCELLED
+}
+
+model Shop {
+  id              String   @id @default(cuid())
+  name            String
+  slug            String   @unique
+  phone           String?
+  address         String?
+  gstin           String?
+  upiId           String?
+  logoUrl         String?
+  invoicePrefix   String   @default("INV")
+  invoiceNext     Int      @default(1)
+  taxInclusive    Boolean  @default(true)
+  lowStockAt      Int      @default(5)
+  onboarded       Boolean  @default(false)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  users         User[]
+  customers     Customer[]
+  categories    Category[]
+  products      Product[]
+  taxSlabs      TaxSlab[]
+  bills         Bill[]
+  stockMoves    StockMovement[]
+  loyaltyRule   LoyaltyRule?
+  pointLedgers  PointLedger[]
+  orders        Order[]
+  settings      ShopSetting?
+}
+
+model User {
+  id           String   @id @default(cuid())
+  shopId       String
+  name         String
+  phone        String?
+  email        String
+  passwordHash String
+  role         UserRole @default(CASHIER)
+  active       Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  shop         Shop            @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  bills        Bill[]
+  stockMoves   StockMovement[]
+
+  @@unique([shopId, email])
+  @@index([shopId])
+}
+
+model Customer {
+  id            String   @id @default(cuid())
+  shopId        String
+  phone         String
+  name          String?
+  address       String?
+  pointsBalance Float    @default(0)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  shop         Shop          @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  bills        Bill[]
+  pointLedgers PointLedger[]
+  orders       Order[]
+
+  @@unique([shopId, phone])
+  @@index([shopId])
+}
+
+model Category {
+  id        String   @id @default(cuid())
+  shopId    String
+  name      String
+  createdAt DateTime @default(now())
+
+  shop     Shop      @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  products Product[]
+
+  @@unique([shopId, name])
+}
+
+model TaxSlab {
+  id        String   @id @default(cuid())
+  shopId    String
+  name      String
+  cgstPct   Float    @default(0)
+  sgstPct   Float    @default(0)
+  igstPct   Float    @default(0)
+  isDefault Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  shop     Shop      @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  products Product[]
+
+  @@index([shopId])
+}
+
+model Product {
+  id          String   @id @default(cuid())
+  shopId      String
+  categoryId  String?
+  taxSlabId   String?
+  name        String
+  barcode     String?
+  unit        String   @default("pcs")
+  mrp         Float?
+  sellPrice   Float
+  costPrice   Float?
+  stockQty    Float    @default(0)
+  hsn         String?
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  shop       Shop            @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  category   Category?       @relation(fields: [categoryId], references: [id])
+  taxSlab    TaxSlab?        @relation(fields: [taxSlabId], references: [id])
+  billItems  BillItem[]
+  stockMoves StockMovement[]
+  orderItems OrderItem[]
+
+  @@unique([shopId, barcode])
+  @@index([shopId, name])
+}
+
+model StockMovement {
+  id        String      @id @default(cuid())
+  shopId    String
+  productId String
+  userId    String?
+  delta     Float
+  reason    StockReason
+  note      String?
+  refType   String?
+  refId     String?
+  createdAt DateTime    @default(now())
+
+  shop    Shop    @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  user    User?   @relation(fields: [userId], references: [id])
+
+  @@index([shopId, productId])
+}
+
+model Bill {
+  id              String      @id @default(cuid())
+  shopId          String
+  userId          String
+  customerId      String?
+  billNo          String
+  status          BillStatus  @default(COMPLETED)
+  subtotal        Float
+  taxTotal        Float
+  discount        Float       @default(0)
+  grandTotal      Float
+  paymentMode     PaymentMode
+  paidCash        Float       @default(0)
+  paidUpi         Float       @default(0)
+  paidCard        Float       @default(0)
+  pointsRedeemed  Float       @default(0)
+  pointsEarned    Float       @default(0)
+  voidReason      String?
+  publicToken     String      @unique @default(cuid())
+  billedAt        DateTime    @default(now())
+  createdAt       DateTime    @default(now())
+
+  shop     Shop      @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  user     User      @relation(fields: [userId], references: [id])
+  customer Customer? @relation(fields: [customerId], references: [id])
+  items    BillItem[]
+  payments Payment[]
+
+  @@unique([shopId, billNo])
+  @@index([shopId, billedAt])
+  @@index([shopId, userId])
+}
+
+model BillItem {
+  id         String @id @default(cuid())
+  billId     String
+  productId  String?
+  name       String
+  hsn        String?
+  qty        Float
+  unitPrice  Float
+  taxPct     Float  @default(0)
+  cgstAmt    Float  @default(0)
+  sgstAmt    Float  @default(0)
+  taxAmt     Float  @default(0)
+  lineTotal  Float
+
+  bill    Bill     @relation(fields: [billId], references: [id], onDelete: Cascade)
+  product Product? @relation(fields: [productId], references: [id])
+}
+
+model Payment {
+  id        String      @id @default(cuid())
+  billId    String
+  mode      PaymentMode
+  amount    Float
+  createdAt DateTime    @default(now())
+
+  bill Bill @relation(fields: [billId], references: [id], onDelete: Cascade)
+}
+
+model ShopSetting {
+  id         String @id @default(cuid())
+  shopId     String @unique
+  locale     String @default("en-IN")
+  currency   String @default("INR")
+  loyaltyJson String?
+
+  shop Shop @relation(fields: [shopId], references: [id], onDelete: Cascade)
+}
+
+/// Phase 2 — table created now
+model LoyaltyRule {
+  id               String @id @default(cuid())
+  shopId           String @unique
+  earnRate         Float  @default(1)
+  redeemRate       Float  @default(1)
+  minRedeemPoints  Float  @default(100)
+  maxRedeemPct     Float  @default(50)
+  active           Boolean @default(false)
+
+  shop Shop @relation(fields: [shopId], references: [id], onDelete: Cascade)
+}
+
+/// Phase 2 — table created now
+model PointLedger {
+  id         String   @id @default(cuid())
+  shopId     String
+  customerId String
+  delta      Float
+  reason     String
+  billId     String?
+  createdAt  DateTime @default(now())
+
+  shop     Shop     @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  customer Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+
+  @@index([shopId, customerId])
+}
+
+/// Phase 2 — table created now
+model Order {
+  id         String      @id @default(cuid())
+  shopId     String
+  customerId String
+  status     OrderStatus @default(PLACED)
+  notes      String?
+  createdAt  DateTime    @default(now())
+  updatedAt  DateTime    @updatedAt
+
+  shop     Shop        @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  customer Customer    @relation(fields: [customerId], references: [id])
+  items    OrderItem[]
+
+  @@index([shopId, status])
+}
+
+model OrderItem {
+  id        String @id @default(cuid())
+  orderId   String
+  productId String
+  qty       Float
+  unitPrice Float
+
+  order   Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id])
+}

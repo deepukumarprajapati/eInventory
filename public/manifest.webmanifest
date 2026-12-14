@@ -1,0 +1,10 @@
+{
+  "name": "eInventory",
+  "short_name": "eInventory",
+  "description": "Kirana billing and inventory for Indian shops",
+  "start_url": "/dashboard",
+  "display": "standalone",
+  "background_color": "#f4f6f3",
+  "theme_color": "#1f6b3a",
+  "lang": "en-IN"
+}

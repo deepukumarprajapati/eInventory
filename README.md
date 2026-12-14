@@ -1,0 +1,35 @@
+# eInventory
+
+Mobile-responsive billing & inventory portal for Indian kirana / general stores.
+
+## Phase 1 (this repo)
+
+- Shop owner register / staff login
+- Products with barcode + stock adjust
+- POS billing (cash / UPI / card / mixed) with configurable GST slabs
+- Customers by phone + bill history
+- Day sales dashboard + per-staff totals
+- Public invoice link + WhatsApp share
+- Multi-user staff with roles (owner / manager / cashier)
+- Loyalty tables stubbed (min redeem default 100) for Phase 2
+
+## Quick start
+
+```bash
+npm install
+cp .env.example .env
+npm run db:push
+npm run dev
+```
+
+Open [http://localhost:3000](http://localhost:3000), register a shop, finish onboarding, add products, then bill from **POS**.
+
+## Stack
+
+- Next.js (App Router) + Tailwind
+- Prisma + SQLite (local). Switch `DATABASE_URL` to PostgreSQL when ready.
+- JWT session cookie (`AUTH_SECRET`)
+
+## Phase 2 (next)
+
+Loyalty earn/redeem with portal min points, customer mobile catalog + advance orders, WhatsApp Business API.
