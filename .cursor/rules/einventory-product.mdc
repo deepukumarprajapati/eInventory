@@ -1,0 +1,18 @@
+---
+description: eInventory product scope, phases, and India kirana constraints
+alwaysApply: true
+---
+
+# eInventory product
+
+India-focused **kirana / general store** billing + inventory SaaS (multi-tenant).
+
+**Phase 1 (current):** shop auth, barcode products, POS (cash/UPI/card/mixed), configurable GST slabs, customers by phone, staff roles, day dashboard, public invoice + WhatsApp share link. Loyalty/order **tables stubbed only**.
+
+**Phase 2 (do not build unless asked):** points earn/redeem with portal `minRedeemPoints` (default 100), customer catalog/cart, advance orders → shop notify → bill.
+
+**Roles:** `OWNER` / `MANAGER` (settings, staff, void) · `CASHIER` (POS; no void/settings/staff).
+
+**Hard rules:** every business query filters `shopId`; tax % from `TaxSlab` data never hardcoded; phone = customer ID; INR `en-IN`.
+
+Full briefing: `docs/AI_CONTEXT.md`

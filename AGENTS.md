@@ -1,3 +1,15 @@
+# eInventory — agent notes
+
+**Product & architecture briefing:** [`docs/AI_CONTEXT.md`](docs/AI_CONTEXT.md)
+
+**Cursor rules:** `.cursor/rules/einventory-*.mdc` (always-on product + architecture; Prisma rules on schema/actions).
+
+**Demo login:** `ganesh@ganeshstore.in` / `ganesh123` (run `npm run db:seed`).
+
+**Quick commands:** `npm run dev` · `npm run db:push` · `npm run db:seed` · `npm run build`
+
+When changing billing, tax, or stock, keep work multi-tenant (`shopId`) and transactional.
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know

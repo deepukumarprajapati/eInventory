@@ -46,3 +46,9 @@ Seed includes 12 products with barcodes, GST slabs, sample customer `9988776655`
 ## Phase 2 (next)
 
 Loyalty earn/redeem with portal min points, customer mobile catalog + advance orders, WhatsApp Business API.
+
+## Docs for humans & AI
+
+- [`docs/AI_CONTEXT.md`](docs/AI_CONTEXT.md) — product, phases, architecture, conventions (read this in new AI chats)
+- [`AGENTS.md`](AGENTS.md) — short agent entrypoint + Next.js notes
+- [`.cursor/rules/`](.cursor/rules/) — always-on Cursor rules for scope and code patterns
