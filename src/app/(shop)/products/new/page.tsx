@@ -15,7 +15,10 @@ export default async function NewProductPage() {
 
   return (
     <div className="mx-auto max-w-lg">
-      <PageHeader title="Add product" subtitle="Barcode helps POS go faster" />
+      <PageHeader
+        title="Add product"
+        subtitle="Scan barcode to auto-fill, or enter details manually"
+      />
       <ProductForm taxSlabs={taxSlabs} />
     </div>
   );

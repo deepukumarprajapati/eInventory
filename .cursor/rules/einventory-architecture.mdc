@@ -5,7 +5,7 @@ alwaysApply: true
 
 # Architecture & conventions
 
-- **Stack:** Next.js 16 App Router (`src/`), Prisma 6 + SQLite, Tailwind 4, JWT cookie auth (`jose`), server actions in `src/lib/actions/`
+- **Stack:** Next.js 16 App Router (`src/`), Prisma 6 + PostgreSQL 16 (Docker port 5433), Tailwind 4, JWT cookie auth (`jose`), server actions in `src/lib/actions/`
 - **Auth gate:** `src/proxy.ts` (not `middleware.ts`). Session helpers: `src/lib/session.ts`, `src/lib/auth.ts`
 - **Shop UI:** `src/app/(shop)/` · Public invoice: `src/app/invoice/[token]` · Seed: `prisma/seed.ts`
 - **Tax/money:** `src/lib/tax.ts`, `src/lib/money.ts` — bill create decrements stock in one transaction

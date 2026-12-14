@@ -51,7 +51,7 @@ Every business row is scoped by `shopId`. Never query without tenant scope.
 ## Tech stack
 
 - **Next.js 16** App Router (`src/app`), TypeScript, Tailwind v4
-- **Prisma 6** + **SQLite** locally (`DATABASE_URL=file:./dev.db`); Postgres later via URL swap
+- **Prisma 6** + **PostgreSQL 16** via Docker (`docker compose up -d`, port **5433**). Same pattern as Atlas/`product-catalog`; Redis not required yet.
 - Auth: JWT in httpOnly cookie (`einventory_session`) via `jose` + `bcryptjs`
 - Request gate: `src/proxy.ts` (Next 16 renamed middleware → **proxy**; do not add `middleware.ts`)
 - Server actions under `src/lib/actions/*`
@@ -87,11 +87,18 @@ docs/AI_CONTEXT.md       this file
 
 Billing must run in a **single DB transaction**: create bill, decrement stock, write `StockMovement`.
 
-## Demo seed
+## Database (local)
 
 ```bash
-npm run db:seed
+npm run db:setup   # docker compose up + prisma db push + seed
+# or: npm run db:up && npm run db:push && npm run db:seed
 ```
+
+- Postgres container: `einventory-postgres` on **localhost:5433**
+- Credentials: user/pass/db `einventory` (see `.env.example`)
+- Old SQLite `prisma/dev.db` is obsolete — safe to delete
+
+## Demo seed
 
 - Owner: `ganesh@ganeshstore.in` / `ganesh123` — **Ganesh General Store**
 - Cashier: `ramesh@ganeshstore.in` / `ramesh123`

@@ -19,7 +19,7 @@ export default async function ShopLayout({
     <div className="flex min-h-full">
       <ShopSideNav shopName={shop.name} role={session.role} />
       <div className="flex min-h-full flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex items-center justify-between border-b border-[var(--border)] bg-[var(--surface)]/95 px-4 py-3 backdrop-blur md:px-6">
+        <header className="sticky top-0 z-30 flex items-center justify-between border-b border-[var(--border)] bg-[var(--surface)]/85 px-4 py-3 backdrop-blur md:px-6">
           <div className="md:hidden">
             <p className="text-sm font-semibold">{shop.name}</p>
             <p className="text-xs text-[var(--muted)]">{session.name}</p>
@@ -27,7 +27,7 @@ export default async function ShopLayout({
           <div className="hidden items-center gap-3 md:flex">
             <Link
               href="/pos"
-              className="rounded-lg bg-[var(--accent)] px-3 py-1.5 text-sm font-medium text-white"
+              className="rounded-xl bg-[var(--accent)] px-4 py-2 text-sm font-semibold text-white hover:bg-[var(--accent-deep)]"
             >
               New bill
             </Link>
@@ -38,7 +38,7 @@ export default async function ShopLayout({
             </Button>
           </form>
         </header>
-        <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-4 pb-24 md:px-6 md:pb-8">
+        <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-5 pb-24 md:px-6 md:pb-8">
           {children}
         </main>
         <ShopBottomNav />

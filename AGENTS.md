@@ -6,7 +6,8 @@
 
 **Demo login:** `ganesh@ganeshstore.in` / `ganesh123` (run `npm run db:seed`).
 
-**Quick commands:** `npm run dev` · `npm run db:push` · `npm run db:seed` · `npm run build`
+**Quick commands:** `npm run db:setup` · `npm run dev` · `npm run db:push` · `npm run db:seed` · `npm run build`  
+**DB:** PostgreSQL via Docker on port **5433** (not SQLite).
 
 When changing billing, tax, or stock, keep work multi-tenant (`shopId`) and transactional.
 

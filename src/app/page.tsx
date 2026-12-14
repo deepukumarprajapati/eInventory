@@ -1,10 +1,10 @@
 import Link from "next/link";
-import { getSession } from "@/lib/session";
+import { getCurrentUser } from "@/lib/auth";
 import { redirect } from "next/navigation";
 
 export default async function HomePage() {
-  const session = await getSession();
-  if (session) redirect("/dashboard");
+  const current = await getCurrentUser();
+  if (current) redirect("/dashboard");
 
   return (
     <main className="mx-auto flex min-h-full max-w-lg flex-col justify-center px-5 py-12">

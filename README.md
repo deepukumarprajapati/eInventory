@@ -18,30 +18,29 @@ Mobile-responsive billing & inventory portal for Indian kirana / general stores.
 ```bash
 npm install
 cp .env.example .env
-npm run db:push
+npm run db:setup    # Docker Postgres + schema + Ganesh seed
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000), register a shop, finish onboarding, add products, then bill from **POS**.
+Requires **Docker**. Postgres listens on **localhost:5433** (avoids clashing with Atlas on 5432).
+
+Open [http://localhost:3000](http://localhost:3000), then sign in with the demo shop (or register a new one).
 
 ### Demo shop (seed)
-
-```bash
-npm run db:seed
-```
 
 | Role | Email | Password |
 |------|-------|----------|
 | Owner — Ganesh General Store | `ganesh@ganeshstore.in` | `ganesh123` |
 | Cashier | `ramesh@ganeshstore.in` | `ramesh123` |
 
-Seed includes 12 products with barcodes, GST slabs, sample customer `9988776655`, and one sample bill.
+Seed includes 12 products with barcodes, GST slabs, sample customer `9988776655`, and one sample bill. Re-seed: `npm run db:seed`.
 
 ## Stack
 
 - Next.js (App Router) + Tailwind
-- Prisma + SQLite (local). Switch `DATABASE_URL` to PostgreSQL when ready.
+- Prisma + **PostgreSQL 16** (Docker) — same approach as `product-catalog` / Atlas
 - JWT session cookie (`AUTH_SECRET`)
+- Redis not used yet (add later if needed for queues/cache)
 
 ## Phase 2 (next)
 

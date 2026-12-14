@@ -13,15 +13,16 @@ export default async function ProductsPage({
   const current = await getCurrentUser();
   if (!current) redirect("/login");
   const { q } = await searchParams;
+  const query = q?.trim() ?? "";
 
   const products = await prisma.product.findMany({
     where: {
       shopId: current.shop.id,
-      ...(q
+      ...(query
         ? {
             OR: [
-              { name: { contains: q } },
-              { barcode: { contains: q } },
+              { name: { contains: query, mode: "insensitive" } },
+              { barcode: { contains: query, mode: "insensitive" } },
             ],
           }
         : {}),
@@ -34,7 +35,7 @@ export default async function ProductsPage({
     <div>
       <PageHeader
         title="Products"
-        subtitle={`${products.length} items`}
+        subtitle={`${products.length} item${products.length === 1 ? "" : "s"} · ${current.shop.name}`}
         action={
           <Link href="/products/new">
             <Button>Add</Button>
@@ -42,27 +43,47 @@ export default async function ProductsPage({
         }
       />
 
-      <form className="mb-4">
+      <form className="mb-4 flex gap-2" action="/products" method="get">
         <input
           name="q"
-          defaultValue={q}
-          placeholder="Search name or barcode"
-          className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm"
+          defaultValue={query}
+          placeholder="Search name or barcode (e.g. chicco)"
+          className="min-w-0 flex-1 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2.5 text-sm outline-none focus:border-[var(--accent)]"
         />
+        <Button type="submit" variant="secondary">
+          Search
+        </Button>
+        {query ? (
+          <Link href="/products">
+            <Button type="button" variant="ghost">
+              Clear
+            </Button>
+          </Link>
+        ) : null}
       </form>
 
       {products.length === 0 ? (
         <EmptyState
-          title="No products yet"
-          body="Add items with barcode for fast billing."
+          title={query ? `No products for “${query}”` : "No products yet"}
+          body={
+            query
+              ? "Clear search or add the item with Add."
+              : "Add items with barcode for fast billing."
+          }
           action={
-            <Link href="/products/new">
-              <Button>Add first product</Button>
-            </Link>
+            query ? (
+              <Link href="/products">
+                <Button variant="secondary">Show all products</Button>
+              </Link>
+            ) : (
+              <Link href="/products/new">
+                <Button>Add first product</Button>
+              </Link>
+            )
           }
         />
       ) : (
-        <ul className="divide-y divide-[var(--border)] overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)]">
+        <ul className="divide-y divide-[var(--border)] overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)]">
           {products.map((p) => {
             const low = p.stockQty <= current.shop.lowStockAt;
             return (

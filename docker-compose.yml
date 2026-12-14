@@ -1,0 +1,21 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: einventory-postgres
+    environment:
+      POSTGRES_USER: einventory
+      POSTGRES_PASSWORD: einventory
+      POSTGRES_DB: einventory
+    ports:
+      # 5433 avoids clash with other local Postgres (e.g. Atlas on 5432)
+      - "5433:5432"
+    volumes:
+      - einventory_pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U einventory -d einventory"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  einventory_pg:

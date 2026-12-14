@@ -227,6 +227,18 @@ async function main() {
       taxSlabId: tax18.id,
       categoryId: cat.Snacks,
     },
+    {
+      name: "Chicco Strawberry Toothpaste 12M-6Y 50g",
+      barcode: "8058664132553",
+      unit: "pcs",
+      mrp: 159,
+      sellPrice: 159,
+      costPrice: 125,
+      stockQty: 20,
+      hsn: "3306",
+      taxSlabId: tax18.id,
+      categoryId: cat["Personal Care"],
+    },
   ];
 
   for (const p of products) {

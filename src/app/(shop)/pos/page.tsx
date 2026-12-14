@@ -25,8 +25,8 @@ export default async function PosPage() {
   return (
     <div>
       <PageHeader
-        title="Billing"
-        subtitle="Scan barcode → adjust qty → charge"
+        title="Counter billing"
+        subtitle="Scan → cart → charge. Camera, USB gun, or tap products."
       />
       <PosClient products={products} taxInclusive={current.shop.taxInclusive} />
     </div>

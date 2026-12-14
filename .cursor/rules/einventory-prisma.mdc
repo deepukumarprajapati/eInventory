@@ -11,4 +11,4 @@ alwaysApply: false
 - Creating a bill: transaction → increment `invoiceNext` → `Bill`/`BillItem`/`Payment` → decrement `stockQty` → `StockMovement` reason `SALE`.
 - Void: `BillStatus.VOID` + restock + `VOID_RESTOCK` movements; cashiers forbidden.
 - Points (later): always append `PointLedger`; never only update `Customer.pointsBalance`.
-- Local DB: `DATABASE_URL=file:./dev.db`. Run `npm run db:push` after schema edits; `npm run db:seed` for Ganesh demo.
+- Local DB: Docker Postgres on port **5433**. `npm run db:up` → `npm run db:push` → `npm run db:seed`. Or one shot: `npm run db:setup`.

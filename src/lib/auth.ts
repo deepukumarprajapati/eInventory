@@ -2,7 +2,11 @@ import { hash, compare } from "bcryptjs";
 import { redirect } from "next/navigation";
 import type { UserRole } from "@prisma/client";
 import { prisma } from "./prisma";
-import { getSession, type SessionPayload } from "./session";
+import {
+  clearSessionCookie,
+  getSession,
+  type SessionPayload,
+} from "./session";
 
 export async function hashPassword(password: string) {
   return hash(password, 10);
@@ -20,10 +24,15 @@ export function slugify(input: string) {
     .slice(0, 48);
 }
 
+/** Drop cookie when JWT is valid but user/shop no longer exists (e.g. DB reset). */
+async function invalidateStaleSession() {
+  await clearSessionCookie();
+}
+
 export async function requireSession(): Promise<SessionPayload> {
-  const session = await getSession();
-  if (!session) redirect("/login");
-  return session;
+  const current = await getCurrentUser();
+  if (!current) redirect("/login");
+  return current.session;
 }
 
 export async function requireRole(roles: UserRole[]) {
@@ -41,6 +50,9 @@ export async function getCurrentUser() {
     where: { id: session.userId, active: true },
     include: { shop: true },
   });
-  if (!user) return null;
+  if (!user) {
+    await invalidateStaleSession();
+    return null;
+  }
   return { session, user, shop: user.shop };
 }
